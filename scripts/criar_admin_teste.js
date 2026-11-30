@@ -8,7 +8,7 @@ const senhaService = require("../service/senha.js")
 const db = knex(knexConfig.development)
 
 const administrador = {
-    email: "ryllerfeitosa190@gmail.com",
+    email: "techprotonvibeeco@gmail.com",
     senha: "    "
 }
 

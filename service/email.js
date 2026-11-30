@@ -13,14 +13,8 @@ const nodemailer = require("nodemailer");
 // Configurando o serviço de envio de e-mail
 const transporter = nodemailer.createTransport({
     host: "smtp.gmail.com",
-    port: 587,
-    secure: false,
-    requireTLS: true,
-
-    // sem isso, se o Gmail não responde a API fica pendurada (2 min) e a tela "trava"
-    connectionTimeout: 10000,
-    greetingTimeout: 10000,
-    socketTimeout: 15000,
+    port: 465,
+    secure: true,
 
     auth: {
         user: process.env.EMAIL_USER,
@@ -195,7 +189,7 @@ Pequenas atitudes, grandes transformações.
 
     } catch (error) {
         console.error("[VIBEECO] Falha ao enviar e-mail:", error.message);
-
+        console.log(error)
         return false;
     }
 };
