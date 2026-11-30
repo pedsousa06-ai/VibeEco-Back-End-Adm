@@ -489,7 +489,12 @@ const recuperarAcessoUsuarioADM = async function(contentType, emailUsuario){
         const codigo_redefinicao = String(crypto.randomInt(100000, 1000000))
 
         // salvando código no banco de dados com validade de 15 minutos
-        await usuarioADMDAO.salvarCodigoRecuperacao(email, codigo_redefinicao, 15)
+        const codigoSalvo = await usuarioADMDAO.salvarCodigoRecuperacao(email, codigo_redefinicao, 15)
+        if(!codigoSalvo){
+            // costuma ser banco antigo sem as colunas codigo_recuperacao/codigo_expiracao em tbl_usuario_adm (rode migracao_recuperacao_senha.sql)
+            console.error("[VIBEECO] Não foi possível salvar o código de recuperação. Confira se tbl_usuario_adm tem as colunas codigo_recuperacao e codigo_expiracao.")
+            return erro(500, "Não foi possível gerar o código de recuperação. Tente novamente mais tarde.")
+        }
 
         const resultadoEnvio = await arquivoEmail.enviarEmail(email, "Recuperação de senha - VibeEco", codigo_redefinicao)
 
@@ -498,9 +503,14 @@ const recuperarAcessoUsuarioADM = async function(contentType, emailUsuario){
         if(resultadoEnvio){
             console.log(`[VIBEECO] E-mail de recuperação enviado para: ${email}`)
         }else{
-            console.warn("[VIBEECO] Falha ao enviar o e-mail (verifique EMAIL_USER/EMAIL_PASSWORD; no Gmail é preciso usar Senha de App).")
+            console.warn("[VIBEECO] Falha ao enviar o e-mail (verifique EMAIL_USER/EMAIL_PASSWORD no .env; no Gmail é preciso usar Senha de App).")
             if(emDesenvolvimento){
                 console.warn(`[VIBEECO - DEV] Código de verificação para ${email}: >>> ${codigo_redefinicao} <<<`)
+            }
+
+            // Em produção avisa o usuário em vez de fingir que enviou (ele ficaria esperando um e-mail que nunca chega)
+            if(!emDesenvolvimento){
+                return erro(503, "Não foi possível enviar o e-mail agora. Tente novamente em alguns minutos.")
             }
         }
 
