@@ -15,6 +15,12 @@ const transporter = nodemailer.createTransport({
     host: "smtp.gmail.com",
     port: 587,
     secure: false,
+    requireTLS: true,
+
+    // sem isso, se o Gmail não responde a API fica pendurada (2 min) e a tela "trava"
+    connectionTimeout: 10000,
+    greetingTimeout: 10000,
+    socketTimeout: 15000,
 
     auth: {
         user: process.env.EMAIL_USER,
