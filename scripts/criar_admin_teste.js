@@ -8,8 +8,9 @@ const senhaService = require("../service/senha.js")
 const db = knex(knexConfig.development)
 
 const administrador = {
-    email: "techprotonvibeeco@gmail.com",
-    senha: "    "
+    email: "profEduarda@vibeeco.com",
+    // mínimo de 8 caracteres (mesma regra de criar/trocar senha do ADM); pode ser trocada por ADMIN_TESTE_SENHA no .env
+    senha: process.env.ADMIN_TESTE_SENHA || "Vibe@1234"
 }
 
 async function criarAdministrador() {
@@ -21,8 +22,13 @@ async function criarAdministrador() {
             .first()
 
         if (existente) {
-            console.log("O administrador já está cadastrado.")
+            // já existe: só atualiza a senha, assim dá para redefinir rodando o script de novo
+            await db("tbl_usuario_adm")
+                .where({ id: existente.id })
+                .update({ senha: senhaService.gerarHash(administrador.senha) })
+            console.log("O administrador já existia: senha atualizada.")
             console.log("ID:", existente.id)
+            console.log("E-mail:", administrador.email)
             return
         }
 
