@@ -261,7 +261,9 @@ const validarLogin = async function(login){
             message.ERROR_BAD_REQUEST.field = "[EMAIL] INVALIDO"
             return message.ERROR_BAD_REQUEST
 
-        }else if(typeof senha !== "string" || senha.length < SENHA_MIN || senha.length > 255){
+        }else if(typeof senha !== "string" || senha.length === 0 || senha.length > 255){
+            // no login só confere se veio algum texto: a regra de tamanho vale ao CRIAR/TROCAR a senha, não ao entrar
+            // (senha curta de conta antiga deve responder "credenciais inválidas", não "dados incorretos")
             message.ERROR_BAD_REQUEST.field = "[SENHA] INVALIDO"
             return message.ERROR_BAD_REQUEST
         }
